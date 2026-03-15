@@ -4,6 +4,11 @@ spring:
   output:
     ansi:
       enabled: ALWAYS  # 配置输出效果
+  datasource:
+    url: jdbc:mysql://127.0.0.1:3306/forum_db?characterEncoding=utf8&useSSL=false
+    username: root
+    password: 111111
+    driver-class-name: com.mysql.jdbc.Driver
 
 server:
   port:
@@ -17,3 +22,7 @@ logging:
     com.bite.forum: debug  # 指定包下的日志级别
   file:
     path: D:\log\zhike_forum
+
+# mybatis 相关配置，单独配置，顶格写
+mybatis:
+  mapper-locations: classpath:mapper/**/*.xml # 指定 xxxMapper.xml的扫描路径
