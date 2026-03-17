@@ -8,7 +8,7 @@ import org.springframework.context.annotation.Configuration;
  */
 @Configuration
 //具体的配置
-@MapperScan("com.bite.forum")
+@MapperScan("com.bite.forum.dao")
 public class MybatisConfig {
 
 }
