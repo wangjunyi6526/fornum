@@ -2,6 +2,8 @@ package com.bite.forum.controller;
 
 import com.bite.forum.common.AppResult;
 import com.bite.forum.common.ResultCode;
+import com.bite.forum.config.AppConfig;
+import com.bite.forum.exception.ApplicationException;
 import com.bite.forum.model.User;
 import com.bite.forum.service.IUserService;
 import com.bite.forum.utils.MD5Util;
@@ -11,12 +13,11 @@ import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpSession;
 
 //对Controller进行接口的描述
 @Api(tags = "用户接口")
@@ -65,5 +66,78 @@ public class UserController {
         userService.createNormalUser(user);
         //返回结果
         return AppResult.success();
+    }
+
+    /**
+     * 用户登录
+     * @param username 用户名
+     * @param password 密码
+     * @return
+     */
+    @ApiOperation("用户登录")
+    @PostMapping("/login")
+    public AppResult login(HttpServletRequest request,
+                           @ApiParam("用户名") @RequestParam("username") @NonNull String username,
+                           @ApiParam("密码") @RequestParam("password") @NonNull String password) {
+        //1.调用service中的登录方法，返回User对象
+        User user = userService.login(username, password);
+        if(user == null) {
+            //打印日志
+            log.warn(ResultCode.FAILED_LOGIN.toString());
+            //抛出异常
+            throw new ApplicationException(AppResult.failed(ResultCode.FAILED_LOGIN));
+
+        }
+        //2.如果登录成功，把用户对象设置到session的作用域中
+        HttpSession session = request.getSession(true);
+        session.setAttribute(AppConfig.USER_SESSION_KEY, user);
+        //3.返回结果
+        return AppResult.success();
+    }
+
+    @ApiOperation("用户信息")
+    @GetMapping("/info")
+    public AppResult<User> getUserInfo(HttpServletRequest request, @ApiParam("用户id") @RequestParam(value = "id", required = false) Long id) {
+        User user = null;
+        if(id == null) {
+            //1. 如果id为空，从session中获取当前用户的信息
+            HttpSession session = request.getSession(false);
+            //判断session和用户信息是否有效
+            if(session == null || session.getAttribute(AppConfig.USER_SESSION_KEY) == null) {
+                //用户没有登录，返回错误信息
+                return AppResult.failed(ResultCode.FAILED_FORBIDDEN.getMessage());
+            }
+            //从session中获取当前用户的信息
+            user = (User) session.getAttribute(AppConfig.USER_SESSION_KEY);
+        } else {
+            //2. 如果id不为空，从数据库中按id查询用户信息
+            user = userService.selectById(id);
+        }
+        //判断用户对象是否为空
+        if(user == null) {
+            return AppResult.failed(ResultCode.FAILED_USER_NOT_EXISTS);
+        }
+        //返回正常的结果
+        return AppResult.success(user);
+    }
+
+    /**
+     * 退出登录
+     * @return
+     */
+    @ApiOperation("退出登录")
+    @GetMapping("logout")
+    public AppResult logout(HttpServletRequest request) {
+        //获取session对象
+        HttpSession session = request.getSession(false);
+        //判断session是否有效
+        if(session != null) {
+            //打印日志
+            log.info("退出成功");
+            //表示用户在登录状态，直接销毁session
+            session.invalidate();
+        }
+
+        return AppResult.success("退出登录成功");
     }
 }

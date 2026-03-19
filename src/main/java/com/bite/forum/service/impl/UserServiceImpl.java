@@ -6,6 +6,7 @@ import com.bite.forum.dao.UserMapper;
 import com.bite.forum.exception.ApplicationException;
 import com.bite.forum.model.User;
 import com.bite.forum.service.IUserService;
+import com.bite.forum.utils.MD5Util;
 import com.bite.forum.utils.StringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -62,5 +63,63 @@ public class UserServiceImpl implements IUserService {
         }
         //打印日志
         log.info("新增用户成功，username = " + user.getUsername());
+    }
+
+    @Override
+    public User selectByUserName(String username) {
+        //非空校验
+        if(StringUtil.isEmpty(username)) {
+           //打印日志
+            log.warn(ResultCode.FAILED_PARAMS_VALIDATE.toString());
+            //抛出异常
+            throw new ApplicationException(AppResult.failed(ResultCode.FAILED_PARAMS_VALIDATE));
+
+        }
+        //返回查询的结果
+        return userMapper.selectByUserName(username);
+    }
+
+    @Override
+    public User login(String username, String password) {
+        //1.非空校验
+        if(StringUtil.isEmpty(username) || StringUtil.isEmpty(password)) {
+            //打印日志
+            log.warn(ResultCode.FAILED_PARAMS_VALIDATE.toString());
+            //抛出异常
+            throw new ApplicationException(AppResult.failed(ResultCode.FAILED_PARAMS_VALIDATE));
+        }
+        //2.按用户名查询用户信息
+        User user = selectByUserName(username);
+        //3.对查询结果做非空校验
+        if(user == null) {
+            //打印日志
+            log.warn(ResultCode.FAILED_LOGIN.toString() + ", username = " + username);
+            //抛出异常
+            throw new ApplicationException(AppResult.failed(ResultCode.FAILED_LOGIN));
+        }
+        //4。对密码做校验
+        String encryptPassword = MD5Util.md5Salt(password, user.getSalt());
+        if(!encryptPassword.equalsIgnoreCase(user.getPassword())) {
+            //打印日志
+            log.warn(ResultCode.FAILED_LOGIN.toString() + ", 密码错误, password = " + password);
+            //抛出异常
+            throw new ApplicationException(AppResult.failed(ResultCode.FAILED_LOGIN));
+        }
+        //5.登录成功，返回用户信息
+        return user;
+    }
+
+    @Override
+    public User selectById(Long id) {
+        //非空校验
+        if(id == null) {
+            //打印日志
+            log.warn(ResultCode.FAILED_PARAMS_VALIDATE.toString());
+            //抛出异常
+            throw new ApplicationException(AppResult.failed(ResultCode.FAILED_PARAMS_VALIDATE));
+        }
+        //调用DAO查询数据库并获取对象
+        User user = userMapper.selectByPrimaryKey(id);
+        return user;
     }
 }

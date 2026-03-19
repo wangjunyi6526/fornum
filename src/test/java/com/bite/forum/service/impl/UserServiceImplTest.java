@@ -44,4 +44,22 @@ class UserServiceImplTest {
         userService.createNormalUser(user);
         System.out.println(user);
     }
+
+    @Test
+    void selectByUserName() {
+        User user = userService.selectByUserName("李四");
+        System.out.println(user);
+    }
+
+    @Test
+    void login() {
+        User user = userService.login("bite_boy", "123456");
+        System.out.println(user);
+    }
+
+    @Test
+    void selectById() {
+        User user = userService.selectById(2L);
+        System.out.println(user);
+    }
 }

@@ -1,15 +1,20 @@
 package com.bite.forum.common;
 
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+
 /**
  * @Author 光学补偿
  */
 public class AppResult<T> {
     //状态码
+    @JsonInclude(JsonInclude.Include.ALWAYS)
     private int code;
     //描述的信息
+    @JsonInclude(JsonInclude.Include.ALWAYS)
     private String message;
     //具体的数据
+    @JsonInclude(JsonInclude.Include.ALWAYS)
     private T data;
 
     public AppResult(int code, String message) {

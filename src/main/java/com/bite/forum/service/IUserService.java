@@ -11,4 +11,26 @@ public interface IUserService {
      * @param user
      */
     void createNormalUser(User user);
+
+    /**
+     * 根据用户名查询用户信息
+     * @param username
+     * @return
+     */
+    User selectByUserName(String username);
+
+    /**
+     * 实现用户登录
+     * @param username
+     * @param password
+     * @return
+     */
+    User login(String username, String password);
+
+    /**
+     * 根据用户名查询用户信息
+     * @param id
+     * @return
+     */
+    User selectById(Long id);
 }
