@@ -33,4 +33,10 @@ public interface IUserService {
      * @return
      */
     User selectById(Long id);
+
+    /**
+     * 更新当前用户的发帖数
+     * @param id
+     */
+    void addOneArticleCountById(Long id);
 }

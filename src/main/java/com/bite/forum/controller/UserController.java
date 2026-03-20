@@ -102,11 +102,6 @@ public class UserController {
         if(id == null) {
             //1. 如果id为空，从session中获取当前用户的信息
             HttpSession session = request.getSession(false);
-            //判断session和用户信息是否有效
-            if(session == null || session.getAttribute(AppConfig.USER_SESSION_KEY) == null) {
-                //用户没有登录，返回错误信息
-                return AppResult.failed(ResultCode.FAILED_FORBIDDEN.getMessage());
-            }
             //从session中获取当前用户的信息
             user = (User) session.getAttribute(AppConfig.USER_SESSION_KEY);
         } else {

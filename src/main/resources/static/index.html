@@ -366,7 +366,28 @@
     // ========================= 获取版块信息 =======================
     // 成功后，调用buildTopBoard()方法，构建版块列表
     $.ajax({
-
+      type: 'get',
+      url: 'board/topList',
+      success: function (respData) {
+        if (respData.code == 0) {
+          //构造板块列表
+          buildTopBoard(respData.data);
+        } else {
+          $.toast({
+            heading: '警告',
+            text: respData.message,
+            icon: 'warning',
+          })
+        }
+      },
+      error: function () {
+        //提示信息
+        $.toast({
+          heading: '错误',
+          text: '访问出现问题，请与管理员联系',
+          icon: 'error',
+        })
+      }
     });
 
     //========================= 构造首页版块=======================
@@ -443,7 +464,7 @@
       $.ajax({
         type: 'get',
         url: 'user/logout',
-        complete: function() {
+        complete: function () {
           //当请求完成时，不论成功与失败都跳转到登录页面
           location.assign('sign-in.html');
         }

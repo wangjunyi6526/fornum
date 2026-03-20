@@ -15,6 +15,7 @@ public enum ResultCode {
 
     FAILED_NOT_EXISTS(1005,"资源不存在"),
 
+    //关于用户的错误描述
     FAILED_USER_EXISTS(1101,"用户已存在"),
 
     FAILED_USER_NOT_EXISTS(1102,"用户不存在"),
@@ -24,6 +25,9 @@ public enum ResultCode {
     FAILED_USER_BANNED(1104,"您已被禁言, 请联系管理员, 并重新登录."),
 
     FAILED_TWO_PWD_NOT_SAME(1105,"两次输⼊的密码不⼀致"),
+
+    //关于板块的错误描述
+    FAILED_BOARD_ARTICLE_COUNT(1201, "更新帖子数量失败"),
 
     ERROR_SERVICES(2000,"服务器内部错误"),
 

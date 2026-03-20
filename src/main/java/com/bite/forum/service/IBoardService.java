@@ -1,0 +1,20 @@
+package com.bite.forum.service;
+
+import com.bite.forum.model.Board;
+
+import java.util.List;
+
+public interface IBoardService {
+    /**
+     * 查询num条记录
+     * @param num 要查询的条数
+     * @return
+     */
+    List<Board> selectByNum(Integer num);
+
+    /**
+     * 更新板块中的帖子数量
+     * @param id
+     */
+    void addOneArticleCountById(Long id);
+}
