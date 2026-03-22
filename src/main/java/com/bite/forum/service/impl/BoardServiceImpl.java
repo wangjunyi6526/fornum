@@ -59,4 +59,16 @@ public class BoardServiceImpl implements IBoardService {
             throw new ApplicationException(AppResult.failed(ResultCode.FAILED));
         }
     }
+
+    @Override
+    public Board selectById(Long id) {
+        if(id == null || id <= 0) {
+            //打印日志
+            log.warn(ResultCode.FAILED_BOARD_ARTICLE_COUNT.toString());
+            //抛出异常
+            throw new ApplicationException(AppResult.failed(ResultCode.FAILED_BOARD_ARTICLE_COUNT));
+        }
+        //调用DAO查询数据并返回
+        return boardMapper.selectByPrimaryKey(id);
+    }
 }

@@ -3,6 +3,8 @@ package com.bite.forum.service;
 import com.bite.forum.model.Article;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 public interface IArticleService {
 
     /**
@@ -11,4 +13,12 @@ public interface IArticleService {
      */
     @Transactional //当前方法的执行过程会被事务管理起来
     void create(Article article);
+
+    /**
+     * 查询所有的帖子
+     * @return
+     */
+    List<Article> selectAll();
+
+    List<Article> selectAllByBoardId(Long boardId);
 }

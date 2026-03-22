@@ -4,12 +4,10 @@ import com.bite.forum.model.Board;
 import com.bite.forum.service.IBoardService;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-
 import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.*;
 @SpringBootTest
 class BoardServiceImplTest {
 
@@ -23,7 +21,9 @@ class BoardServiceImplTest {
     }
 
     @Test
+    @Transactional
     void addOneArticleCountById() {
-
+        boardService.addOneArticleCountById(1L);
+        System.out.println("更新成功");
     }
 }

@@ -17,4 +17,11 @@ public interface IBoardService {
      * @param id
      */
     void addOneArticleCountById(Long id);
+
+    /**
+     * 根据板块id查询板块信息
+     * @param id
+     * @return
+     */
+    Board selectById(Long id);
 }

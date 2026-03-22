@@ -2,6 +2,9 @@ package com.bite.forum.dao;
 
 import com.bite.forum.model.Article;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
 
 @Mapper
 public interface ArticleMapper {
@@ -16,4 +19,8 @@ public interface ArticleMapper {
     int updateByPrimaryKeyWithBLOBs(Article row);
 
     int updateByPrimaryKey(Article row);
+
+    List<Article> selectAll();
+
+    List<Article> selectAllByBoardId(@Param("boardId") Long boardId);
 }

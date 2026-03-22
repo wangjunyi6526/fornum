@@ -6,6 +6,7 @@ import com.bite.forum.utils.MD5Util;
 import com.bite.forum.utils.UUIDUtil;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 
@@ -61,5 +62,12 @@ class UserServiceImplTest {
     void selectById() {
         User user = userService.selectById(2L);
         System.out.println(user);
+    }
+
+    @Test
+    @Transactional
+    void addOneArticleCountById() {
+        userService.addOneArticleCountById(2L);
+        System.out.println("更新成功");
     }
 }

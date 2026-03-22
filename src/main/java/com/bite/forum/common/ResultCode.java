@@ -28,6 +28,8 @@ public enum ResultCode {
 
     //关于板块的错误描述
     FAILED_BOARD_ARTICLE_COUNT(1201, "更新帖子数量失败"),
+    FAILED_BOARD_BANNED(1202, "板块已被禁用"),
+    FAILED_BOARD_NOT_EXISTS(1203,"板块不存在"),
 
     ERROR_SERVICES(2000,"服务器内部错误"),
 

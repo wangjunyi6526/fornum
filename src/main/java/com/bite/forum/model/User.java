@@ -1,6 +1,7 @@
 package com.bite.forum.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -34,6 +35,7 @@ public class User {
     @ApiModelProperty("盐")
     private String salt;
 
+    @JsonInclude(JsonInclude.Include.ALWAYS)
     @ApiModelProperty("头像地址")
     private String avatarUrl;
 

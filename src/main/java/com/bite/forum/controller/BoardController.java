@@ -3,6 +3,7 @@ package com.bite.forum.controller;
 import com.bite.forum.common.AppResult;
 import com.bite.forum.model.Board;
 import com.bite.forum.service.IBoardService;
+import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -16,7 +17,7 @@ import java.util.List;
 
 @RestController
 @Slf4j
-@ApiOperation("板块接口")
+@Api(tags = "板块接口")
 @RequestMapping("board")
 public class BoardController {
     //从配置文件中读取值，如果没有，默认为9
