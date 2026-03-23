@@ -24,4 +24,5 @@ public interface IBoardService {
      * @return
      */
     Board selectById(Long id);
+
 }
