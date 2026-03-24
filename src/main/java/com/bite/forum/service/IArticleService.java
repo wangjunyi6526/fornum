@@ -21,4 +21,10 @@ public interface IArticleService {
     List<Article> selectAll();
 
     List<Article> selectAllByBoardId(Long boardId);
+
+    Article selectDetailById(Long id);
+
+    Article selectById(Long id);
+
+    void modify(Long id, String title, String content);
 }

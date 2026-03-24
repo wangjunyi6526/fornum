@@ -83,4 +83,62 @@ public class ArticleController {
         //响应结果
         return AppResult.success(articles);
     }
+
+    @ApiOperation("根据帖子id获取详情")
+    @GetMapping("/details")
+    public AppResult<Article> getDetails(HttpServletRequest request, @ApiParam("帖子id") @RequestParam("id") @NonNull Long id) {
+        Article article = articleService.selectDetailById(id);
+        //从session获取当前登陆用户的信息
+        HttpSession session = request.getSession(false);
+        User user = (User) session.getAttribute(AppConfig.USER_SESSION_KEY);
+
+        //判断结果是否为空
+        if(article == null) {
+            //返回错误信息
+            return AppResult.failed(ResultCode.FAILED_NOT_EXISTS);
+        }
+        //判断当前登录用户是否为作者
+        if(user.getId() == article.getUserId()) {
+            //标识为作者
+            article.setOWn(true);
+        }
+        return AppResult.success(article);
+    }
+
+    @PostMapping("/modify")
+    @ApiOperation("编辑帖子")
+    public AppResult modify(HttpServletRequest request,
+                            @ApiParam("帖子id") @RequestParam("id") @NonNull Long id,
+                            @ApiParam("帖子标题") @RequestParam("title") @NonNull String title,
+                            @ApiParam("帖子内容") @RequestParam("content") @NonNull String content) {
+        //从session获取当前登陆用户的信息
+        HttpSession session = request.getSession(false);
+        User user = (User) session.getAttribute(AppConfig.USER_SESSION_KEY);
+        //校验用户状态
+        if (user.getState() == 1) {
+            //返回错误信息
+            return AppResult.failed(ResultCode.FAILED_USER_BANNED);
+        }
+        //查询帖子详情
+        Article article = articleService.selectById(id);
+        //检验帖子是否有效
+        if(article == null) {
+            //返回错误描述
+            return AppResult.failed(ResultCode.FAILED_ARTICLE_NOT_EXISTS);
+        }
+        //判断用户是不是作者
+        if(user.getId() != article.getUserId()) {
+            return AppResult.failed(ResultCode.FAILED_FORBIDDEN);
+        }
+        //判断帖子的状态
+        if(article.getState() == 1) {
+            return AppResult.failed(ResultCode.FAILED_ARTICLE_BANNED);
+        }
+        //调用service
+        articleService.modify(id, title, content);
+        //打印日志
+        log.info("帖子更新成功, Article id = " + id + ", User id = " + user.getId());
+        //返回结果
+        return AppResult.success();
+    }
 }

@@ -6,7 +6,7 @@
         <association property="user" resultMap="com.bite.forum.dao.UserMapper.BaseResultMap"
                      columnPrefix="u_">
         </association>
-        <association property="boardId" resultMap="com.bite.forum.dao.BoardMapper.BaseResultMap"
+        <association property="board" resultMap="com.bite.forum.dao.BoardMapper.BaseResultMap"
                      columnPrefix="b_">
         </association>
     </resultMap>
@@ -51,7 +51,7 @@
         where u.id = a.userId and a.deleteState = 0 and a.boardId = #{boardId,jdbcType=BIGINT} ORDER BY a.createTime DESC;
     </select>
 
-    <select id="selectById" resultMap="AllInfoResultMap">
+    <select id="selectDetailById" resultMap="AllInfoResultMap">
         select
         u.id as u_id,
         u.avatarUrl as u_avatarUrl,
@@ -68,6 +68,7 @@
         a.boardId,
         a.userId,
         a.title,
+        a.content,
         a.visitCount,
         a.replyCount,
         a.likeCount,

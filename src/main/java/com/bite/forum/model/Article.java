@@ -1,5 +1,6 @@
 package com.bite.forum.model;
 
+import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 import java.util.Date;
@@ -28,6 +29,9 @@ public class Article {
     private Date updateTime;
 
     private String content;
+
+    @ApiModelProperty("是否是作者")
+    private boolean isOWn = false;
 
     //关联对象-作者
     private User user;

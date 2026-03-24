@@ -39,4 +39,5 @@ public interface IUserService {
      * @param id
      */
     void addOneArticleCountById(Long id);
+
 }

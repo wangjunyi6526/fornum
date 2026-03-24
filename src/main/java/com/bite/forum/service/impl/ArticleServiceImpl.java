@@ -116,4 +116,78 @@ public class ArticleServiceImpl implements IArticleService {
         List<Article> articles = articleMapper.selectAllByBoardId(boardId);
         return articles;
     }
+
+    @Override
+    public Article selectDetailById(Long id) {
+        //非空校验
+        if(id == null) {
+            //打印日志
+            log.warn(ResultCode.FAILED_PARAMS_VALIDATE.toString());
+            //抛出异常
+            throw new ApplicationException(AppResult.failed(ResultCode.FAILED_PARAMS_VALIDATE));
+        }
+        //调用DAO层
+        Article article = articleMapper.selectDetailById(id);
+        //判断结果是否为空
+        if(article == null) {
+            //打印日志
+            log.warn(ResultCode.FAILED_ARTICLE_NOT_EXISTS.toString());
+            //抛出异常
+            throw new ApplicationException(AppResult.failed(ResultCode.FAILED_ARTICLE_NOT_EXISTS));
+        }
+        //更新帖子的访问次数
+        Article updateArticle = new Article();
+        updateArticle.setId(article.getId());
+        updateArticle.setVisitCount(article.getVisitCount() + 1);
+        //保存到数据库
+        int row = articleMapper.updateByPrimaryKeySelective(updateArticle);
+        if(row != 1) {
+            //打印日志
+                log.warn(ResultCode.ERROR_SERVICES.toString());
+            //抛出异常
+            throw new ApplicationException(AppResult.failed(ResultCode.ERROR_SERVICES));
+        }
+        //更新对象的访问次数
+        article.setVisitCount(article.getVisitCount() + 1);
+        return article;
+    }
+
+    @Override
+    public Article selectById(Long id) {
+        //非空校验
+        if(id == null) {
+            //打印日志
+            log.warn(ResultCode.FAILED_PARAMS_VALIDATE.toString());
+            //抛出异常
+            throw new ApplicationException(AppResult.failed(ResultCode.FAILED_PARAMS_VALIDATE));
+        }
+        //调用DAO层
+        Article article = articleMapper.selectByPrimaryKey(id);
+        return article;
+    }
+
+    @Override
+    public void modify(Long id, String title, String content) {
+        //非空校验
+        if(id == null || id <= 0 || StringUtil.isEmpty(title)) {
+            //打印日志
+            log.warn(ResultCode.FAILED_PARAMS_VALIDATE.toString());
+            //抛出异常
+            throw new ApplicationException(AppResult.failed(ResultCode.FAILED_PARAMS_VALIDATE));
+        }
+        //构造要更新的帖子对象
+        Article article = new Article();
+        article.setId(id);
+        article.setTitle(title);
+        article.setContent(content);
+        article.setUpdateTime(new Date());
+        //调用DAO
+        int row = articleMapper.updateByPrimaryKeySelective(article);
+        if(row != 1) {
+            //打印日志
+            log.warn(ResultCode.ERROR_SERVICES.toString());
+            //抛出异常
+            throw new ApplicationException(AppResult.failed(ResultCode.ERROR_SERVICES));
+        }
+    }
 }

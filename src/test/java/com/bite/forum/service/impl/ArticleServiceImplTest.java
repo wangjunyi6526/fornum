@@ -43,4 +43,22 @@ class ArticleServiceImplTest {
         List<Article> articles = articleService.selectAllByBoardId(10L);
         System.out.println(objectMapper.writeValueAsString(articles));
     }
+
+    @Test
+    void selectDetailById() throws JsonProcessingException {
+        Article article = articleService.selectDetailById(1L);
+        System.out.println(objectMapper.writeValueAsString(article));
+    }
+
+    @Test
+    void modify() {
+        articleService.modify(1L, "单元测试111", "测试内容111");
+        System.out.println("更新成功");
+    }
+
+    @Test
+    void selectById() throws JsonProcessingException {
+        Article article = articleService.selectById(1L);
+        System.out.println(objectMapper.writeValueAsString(article));
+    }
 }
