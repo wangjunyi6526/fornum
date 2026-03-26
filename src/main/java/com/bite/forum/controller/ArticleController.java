@@ -141,4 +141,46 @@ public class ArticleController {
         //返回结果
         return AppResult.success();
     }
+
+    @ApiOperation("点赞帖子")
+    @PostMapping("/thumbsUp")
+    public AppResult thumbsUp(HttpServletRequest request,@ApiParam("帖子Id") @RequestParam("id") @NonNull Long id) {
+        //从session获取当前登陆用户的信息
+        HttpSession session = request.getSession(false);
+        User user = (User) session.getAttribute(AppConfig.USER_SESSION_KEY);
+        //校验用户状态
+        if (user.getState() == 1) {
+            //返回错误信息
+            return AppResult.failed(ResultCode.FAILED_USER_BANNED);
+        }
+        //调用service
+        articleService.thumbsUpById(id);
+        //返回结果
+        return AppResult.success();
+    }
+
+    @ApiOperation("删除帖子")
+    @PostMapping("/delete")
+    public AppResult deleteById(HttpServletRequest request, @ApiParam("帖子id") @RequestParam("id") @NonNull Long id) {
+        //从session获取当前登陆用户的信息
+        HttpSession session = request.getSession(false);
+        User user = (User) session.getAttribute(AppConfig.USER_SESSION_KEY);
+        //校验用户状态
+        if (user.getState() == 1) {
+            //返回错误信息
+            return AppResult.failed(ResultCode.FAILED_USER_BANNED);
+        }
+        Article article = articleService.selectById(id);
+        if(article == null || article.getDeleteState() == 1) {
+            //帖子已删除
+            return AppResult.failed(ResultCode.FAILED_ARTICLE_NOT_EXISTS.toString());
+        }
+        //判断用户是不是作者
+        if(user.getId() != article.getUserId()) {
+            return AppResult.failed(ResultCode.FAILED_FORBIDDEN);
+        }
+        //调用service
+        articleService.deleteById(id);
+        return AppResult.success();
+    }
 }

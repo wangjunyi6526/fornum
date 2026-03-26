@@ -27,4 +27,9 @@ public interface IArticleService {
     Article selectById(Long id);
 
     void modify(Long id, String title, String content);
+
+    void thumbsUpById(Long id);
+
+    @Transactional
+    void deleteById(Long id);
 }

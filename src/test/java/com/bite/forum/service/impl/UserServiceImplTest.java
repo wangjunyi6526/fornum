@@ -25,6 +25,7 @@ class UserServiceImplTest {
 //    }
 
     @Test
+    @Transactional
     void createNormalUser() {
         //构造User对象
         User user = new User();
@@ -68,6 +69,13 @@ class UserServiceImplTest {
     @Transactional
     void addOneArticleCountById() {
         userService.addOneArticleCountById(2L);
+        System.out.println("更新成功");
+    }
+
+    @Test
+    @Transactional
+    void subOneArticleCountById() {
+        userService.subOneArticleCountById(2L);
         System.out.println("更新成功");
     }
 }

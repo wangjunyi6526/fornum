@@ -6,12 +6,10 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
-
 import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.*;
 @SpringBootTest
 class ArticleServiceImplTest {
 
@@ -21,11 +19,12 @@ class ArticleServiceImplTest {
     private ObjectMapper objectMapper;
 
     @Test
+    @Transactional
     void create() {
         Article article = new Article();
         article.setUserId(2L);
         article.setBoardId(1L);
-        article.setTitle("单元测试");
+        article.setTitle("单元测试555");
         article.setContent("测试内容");
         articleService.create(article);
         System.out.println("插入成功");
@@ -51,6 +50,7 @@ class ArticleServiceImplTest {
     }
 
     @Test
+    @Transactional
     void modify() {
         articleService.modify(1L, "单元测试111", "测试内容111");
         System.out.println("更新成功");
@@ -60,5 +60,19 @@ class ArticleServiceImplTest {
     void selectById() throws JsonProcessingException {
         Article article = articleService.selectById(1L);
         System.out.println(objectMapper.writeValueAsString(article));
+    }
+
+    @Test
+    @Transactional
+    void thumbsUpById() {
+        articleService.thumbsUpById(1L);
+        System.out.println("点赞成功");
+    }
+
+    @Test
+    @Transactional
+    void deleteById() {
+        articleService.deleteById(1L);
+        System.out.println("删除成功");
     }
 }

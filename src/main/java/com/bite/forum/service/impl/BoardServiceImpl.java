@@ -43,9 +43,9 @@ public class BoardServiceImpl implements IBoardService {
         Board board = boardMapper.selectByPrimaryKey(id);
         if(board == null) {
             //打印日志
-            log.warn(ResultCode.ERROR_IS_NULL.toString());
+            log.warn(ResultCode.FAILED_BOARD_NOT_EXISTS.toString());
             //抛出异常
-            throw new ApplicationException(AppResult.failed(ResultCode.ERROR_IS_NULL));
+            throw new ApplicationException(AppResult.failed(ResultCode.FAILED_BOARD_NOT_EXISTS));
         }
         //更新帖子数量
         Board updateBoard = new Board();
@@ -70,5 +70,39 @@ public class BoardServiceImpl implements IBoardService {
         }
         //调用DAO查询数据并返回
         return boardMapper.selectByPrimaryKey(id);
+    }
+
+    @Override
+    public void subOneArticleCountById(Long id) {
+        if(id == null || id <= 0) {
+            //打印日志
+            log.warn(ResultCode.FAILED_BOARD_ARTICLE_COUNT.toString());
+            //抛出异常
+            throw new ApplicationException(AppResult.failed(ResultCode.FAILED_BOARD_ARTICLE_COUNT));
+        }
+        //查询板块详情
+        Board board = boardMapper.selectByPrimaryKey(id);
+        if(board == null) {
+            //打印日志
+            log.warn(ResultCode.FAILED_BOARD_NOT_EXISTS.toString());
+            //抛出异常
+            throw new ApplicationException(AppResult.failed(ResultCode.FAILED_BOARD_NOT_EXISTS));
+        }
+        //更新帖子数量
+        Board updateBoard = new Board();
+        updateBoard.setId(board.getId());
+        updateBoard.setArticleCount(board.getArticleCount() - 1);
+
+        //判断是否小于0
+        if(updateBoard.getArticleCount() < 0) {
+            updateBoard.setArticleCount(0);
+        }
+
+        //调用DAO，执行更新
+        int row = boardMapper.updateByPrimaryKeySelective(updateBoard);
+        if(row != 1) {
+            log.warn(ResultCode.FAILED + "，受影响的行数不等于1");
+            throw new ApplicationException(AppResult.failed(ResultCode.FAILED));
+        }
     }
 }

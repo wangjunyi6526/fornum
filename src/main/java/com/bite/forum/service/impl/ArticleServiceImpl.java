@@ -190,4 +190,82 @@ public class ArticleServiceImpl implements IArticleService {
             throw new ApplicationException(AppResult.failed(ResultCode.ERROR_SERVICES));
         }
     }
+
+    @Override
+    public void thumbsUpById(Long id) {
+        //非空校验
+        if(id == null || id <= 0) {
+            //打印日志
+            log.warn(ResultCode.FAILED_PARAMS_VALIDATE.toString());
+            //抛出异常
+            throw new ApplicationException(AppResult.failed(ResultCode.FAILED_PARAMS_VALIDATE));
+        }
+        //获取帖子详情
+        Article article = articleMapper.selectByPrimaryKey(id);
+        //帖子不存在
+        if(article == null) {
+            //打印日志
+            log.warn(ResultCode.FAILED_ARTICLE_NOT_EXISTS.toString());
+            //抛出异常
+            throw new ApplicationException(AppResult.failed(ResultCode.FAILED_ARTICLE_NOT_EXISTS));
+        }
+        //帖子状态异常
+        if(article.getState() == 1 || article.getDeleteState() == 1) {
+            //打印日志
+            log.warn(ResultCode.FAILED_ARTICLE_BANNED.toString());
+            //抛出异常
+            throw new ApplicationException(AppResult.failed(ResultCode.FAILED_ARTICLE_BANNED));
+        }
+        //构造要更新的对象
+        Article updateArticle = new Article();
+        updateArticle.setId(id);
+        updateArticle.setLikeCount(article.getLikeCount() + 1);
+        updateArticle.setUpdateTime(new Date());
+
+        //调用DAO
+        int row = articleMapper.updateByPrimaryKeySelective(updateArticle);
+        if(row != 1) {
+            //打印日志
+            log.warn(ResultCode.ERROR_SERVICES.toString());
+            //抛出异常
+            throw new ApplicationException(AppResult.failed(ResultCode.ERROR_SERVICES));
+        }
+    }
+
+    @Override
+    public void deleteById(Long id) {
+        //非空校验
+        if(id == null || id <= 0) {
+            //打印日志
+            log.warn(ResultCode.FAILED_PARAMS_VALIDATE.toString());
+            //抛出异常
+            throw new ApplicationException(AppResult.failed(ResultCode.FAILED_PARAMS_VALIDATE));
+        }
+        //根据帖子id查询帖子信息
+        Article article = articleMapper.selectByPrimaryKey(id);
+        if(article == null || article.getDeleteState() == 1) {
+            //打印日志
+            log.warn(ResultCode.FAILED_ARTICLE_NOT_EXISTS.toString());
+            //抛出异常
+            throw new ApplicationException(AppResult.failed(ResultCode.FAILED_ARTICLE_NOT_EXISTS));
+        }
+        //构造一个更新对象
+        Article updateArticle = new Article();
+        updateArticle.setId(id);
+        updateArticle.setDeleteState((byte)1);
+
+        //调用DAO
+        int row = articleMapper.updateByPrimaryKeySelective(updateArticle);
+        if(row != 1) {
+            //打印日志
+            log.warn(ResultCode.ERROR_SERVICES.toString());
+            //抛出异常
+            throw new ApplicationException(AppResult.failed(ResultCode.ERROR_SERVICES));
+        }
+        //调用其他接口
+        boardService.subOneArticleCountById(article.getBoardId());
+        userService.subOneArticleCountById(article.getUserId());
+        //打印日志
+        log.info("删除帖子成功，boardId = " + article.getBoardId() + ", userId = " + article.getUserId());
+    }
 }

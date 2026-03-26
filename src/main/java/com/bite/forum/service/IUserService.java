@@ -40,4 +40,9 @@ public interface IUserService {
      */
     void addOneArticleCountById(Long id);
 
+    /**
+     * 帖子数 -1
+     * @param id
+     */
+    void subOneArticleCountById(Long id);
 }

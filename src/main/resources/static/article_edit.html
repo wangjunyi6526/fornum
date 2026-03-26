@@ -92,6 +92,8 @@
       success: function (respData) {
         if (respData.code == 0) {
           let article = respData.data;
+          //设置帖子id
+          $('#edit_article_id').val(article.id);
           //设置板块名
           $('#edit_article_board_name').html(article.board.name);
           //设置标题
@@ -174,10 +176,40 @@
       }
 
       // 构造修改对象
-
+      let postData = {
+        id: articleIdEl.val(),
+        title: articleTitleEl.val(),
+        content: articleContentEl.val()
+      };
       // 发送修改请求, 成功后跳转至首页changeNavActive($('#nav_board_index'));
       $.ajax({
-
+        type: 'post',
+        url: 'article/modify',
+        contentType: 'application/x-www-form-urlencoded',
+        data: postData,
+        success: function (respData) {
+          if (respData.code == 0) {
+            $.toast({
+              heading: '成功',
+              text: '修改成功',
+              icon: 'success'
+            });
+            changeNavActive($('#nav_board_index'));
+          } else {
+            $.toast({
+              heading: '警告',
+              text: respData.message,
+              icon: 'warning'
+            });
+          }
+        },
+        error: function () {
+          $.toast({
+            heading: '错误',
+            text: '访问出现问题，请与管理员联系',
+            icon: 'error',
+          });
+        }
       });
     });
 
