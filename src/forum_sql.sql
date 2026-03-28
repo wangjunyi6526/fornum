@@ -62,7 +62,7 @@ create table t_article_replay(
     id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '编号，主键自增',
     articleId BIGINT not null COMMENT '关联帖子编号',
     postUserId BIGINT not null COMMENT '楼主用户，关联用户编号',
-    replyId BIGINT not null COMMENT '关联回复编号，支持楼中楼',
+    replyId BIGINT COMMENT '关联回复编号，支持楼中楼',
     replyUserId BIGINT not null COMMENT '楼主下的回复用户编号，支持楼中楼',
     content VARCHAR(500) not null COMMENT '回帖内容',
     likeCount int not null COMMENT '点赞量', 

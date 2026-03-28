@@ -32,4 +32,6 @@ public interface IArticleService {
 
     @Transactional
     void deleteById(Long id);
+
+    void addOneReplyCountById(Long id);
 }

@@ -75,4 +75,10 @@ class ArticleServiceImplTest {
         articleService.deleteById(1L);
         System.out.println("删除成功");
     }
+
+    @Test
+    void addOneReplyCountById() {
+        articleService.addOneReplyCountById(4L);
+        System.out.println("更新成功");
+    }
 }
