@@ -308,4 +308,25 @@ public class ArticleServiceImpl implements IArticleService {
             throw new ApplicationException(AppResult.failed(ResultCode.ERROR_SERVICES));
         }
     }
+
+    @Override
+    public List<Article> selectByUserId(Long userId) {
+        if(userId == null || userId <= 0) {
+            //打印日志
+            log.warn(ResultCode.FAILED_PARAMS_VALIDATE.toString());
+            //抛出异常
+            throw new ApplicationException(AppResult.failed(ResultCode.FAILED_PARAMS_VALIDATE));
+        }
+        //校验用户是否存在
+        User user = userService.selectById(userId);
+        if(user == null) {
+            //打印日志
+            log.warn(ResultCode.FAILED_USER_NOT_EXISTS.toString());
+            //抛出异常
+            throw new ApplicationException(AppResult.failed(ResultCode.FAILED_USER_NOT_EXISTS));
+        }
+        //调用service
+        List<Article> articles = articleMapper.selectByUserId(userId);
+        return articles;
+    }
 }

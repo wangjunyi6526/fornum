@@ -25,4 +25,6 @@ public interface ArticleMapper {
     List<Article> selectAllByBoardId(@Param("boardId") Long boardId);
 
     Article selectDetailById(@Param("id") Long id);
+
+    List<Article> selectByUserId(@Param("userId") Long userId);
 }

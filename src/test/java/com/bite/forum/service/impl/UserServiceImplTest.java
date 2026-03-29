@@ -78,4 +78,27 @@ class UserServiceImplTest {
         userService.subOneArticleCountById(2L);
         System.out.println("更新成功");
     }
+
+    @Test
+    @Transactional
+    void modifyInfo() {
+        User updateUser  = new User();
+        updateUser.setId(2L);
+        updateUser.setUsername("bite_girl");
+        updateUser.setNickname("bite_boy11");
+        updateUser.setGender((byte)0);
+        updateUser.setEmail("qqq.qq");
+        updateUser.setPhoneNum("15388887777");
+        updateUser.setRemark("测试");
+
+        userService.modifyInfo(updateUser);
+        System.out.println("更新成功");
+    }
+
+    @Test
+    @Transactional
+    void modifyPassword() {
+        userService.modifyPassword(2L, "1234567", "123456");
+        System.out.println("更新成功");
+    }
 }

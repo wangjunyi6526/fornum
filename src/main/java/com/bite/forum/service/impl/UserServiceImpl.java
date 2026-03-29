@@ -8,6 +8,7 @@ import com.bite.forum.model.User;
 import com.bite.forum.service.IUserService;
 import com.bite.forum.utils.MD5Util;
 import com.bite.forum.utils.StringUtil;
+import com.bite.forum.utils.UUIDUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -179,6 +180,147 @@ public class UserServiceImpl implements IUserService {
         }
 
         //写入数据库
+        int row = userMapper.updateByPrimaryKeySelective(updateUser);
+        if(row != 1) {
+            log.warn(ResultCode.FAILED + "，受影响的行数不等于1");
+            throw new ApplicationException(AppResult.failed(ResultCode.FAILED));
+        }
+    }
+
+    @Override
+    public void modifyInfo(User user) {
+        if(user == null || user.getId() <= 0 || user.getId() == null) {
+            //打印日志
+            log.info(ResultCode.FAILED_PARAMS_VALIDATE.toString());
+            //抛出异常
+            throw new ApplicationException(AppResult.failed(ResultCode.FAILED_PARAMS_VALIDATE));
+        }
+        //检验用户信息是否存在
+        User existUser = userMapper.selectByPrimaryKey(user.getId());
+        if(existUser == null) {
+            //打印日志
+            log.warn(ResultCode.FAILED_USER_NOT_EXISTS.toString());
+            //抛出异常
+            throw new ApplicationException(AppResult.failed(ResultCode.FAILED_USER_NOT_EXISTS));
+        }
+        //定义一个标志位
+        boolean checkAttr = false;
+        //定义一个专门用来更新的对象，防止用户传入的对象设置了其他的属性
+        User updateUser = new User();
+        //设置用户Id
+        updateUser.setId(user.getId());
+        //对每一个参数校验并赋值
+        if(!StringUtil.isEmpty(user.getUsername()) && !existUser.getUsername().equals(user.getUsername())) {
+            //需要更新用户名时，进行唯一性校验
+            User checkUser = userMapper.selectByUserName(user.getUsername());
+            if(checkUser != null) {
+                //用户已存在
+                log.warn(ResultCode.FAILED_USER_EXISTS.toString());
+                //抛出异常
+                throw new ApplicationException(AppResult.failed(ResultCode.FAILED_USER_EXISTS));
+            }
+            //没有找到相应的用户，可以修改用户名
+            updateUser.setUsername(user.getUsername());
+            //更新表示位
+            checkAttr = true;
+        }
+
+        if(!StringUtil.isEmpty(user.getNickname()) && !user.getNickname().equals(existUser.getNickname())) {
+            //设置昵称
+            updateUser.setNickname(user.getNickname());
+            //设置标志位
+            checkAttr = true;
+        }
+
+        if(user.getGender() != null && user.getGender() != existUser.getGender()) {
+            //设置性别
+            updateUser.setGender(user.getGender());
+            //合法性校验
+            if(updateUser.getGender() < 0 || updateUser.getGender() > 2) {
+                updateUser.setGender((byte)2);
+            }
+            //设置标志位
+            checkAttr = true;
+        }
+
+        if(user.getEmail() != null) {
+            //设置邮箱
+            updateUser.setEmail(user.getEmail());
+            //设置标志位
+            checkAttr = true;
+        }
+
+        if(user.getPhoneNum() != null) {
+            //设置手机号
+            updateUser.setPhoneNum(user.getPhoneNum());
+            //设置标志位
+            checkAttr = true;
+        }
+
+        if(user.getRemark() != null) {
+            //设置个人简介
+            updateUser.setRemark(user.getRemark());
+            //设置标志位
+            checkAttr = true;
+        }
+        //根据标志位来决定是否可以更新
+        if(checkAttr == false) {
+            //打印日志
+            log.warn(ResultCode.FAILED_PARAMS_VALIDATE.toString());
+            //抛出异常
+            throw new ApplicationException(AppResult.failed(ResultCode.FAILED_PARAMS_VALIDATE));
+        }
+        //调用DAO
+        int row = userMapper.updateByPrimaryKeySelective(updateUser);
+        if(row != 1) {
+            log.warn(ResultCode.FAILED + "，受影响的行数不等于1");
+            throw new ApplicationException(AppResult.failed(ResultCode.FAILED));
+        }
+    }
+
+    @Override
+    public void modifyPassword(Long id, String newPassword, String oldPassword) {
+        //非空校验
+        if(id == null || id <= 0 || StringUtil.isEmpty(newPassword) ||
+        StringUtil.isEmpty(oldPassword)) {
+            //打印日志
+            log.info(ResultCode.FAILED_PARAMS_VALIDATE.toString());
+            //抛出异常
+            throw new ApplicationException(AppResult.failed(ResultCode.FAILED_PARAMS_VALIDATE));
+        }
+        //查询用户信息
+        User user = userMapper.selectByPrimaryKey(id);
+        if(user == null || user.getDeleteState() == 1) {
+            //打印日志
+            log.warn(ResultCode.FAILED_USER_NOT_EXISTS.toString());
+            //抛出异常
+            throw new ApplicationException(AppResult.failed(ResultCode.FAILED_USER_NOT_EXISTS));
+        }
+        //校验老密码是否正确
+        //对老密码进行加密，获取密文
+        String oldEncryptPassword = MD5Util.md5Salt(oldPassword, user.getSalt());
+        //与用户当前密码进行比较
+        if(!oldEncryptPassword.equalsIgnoreCase(user.getPassword())) {
+            //打印日志
+            log.warn(ResultCode.FAILED_PARAMS_VALIDATE.toString());
+            //抛出异常
+            throw new ApplicationException(AppResult.failed(ResultCode.FAILED_PARAMS_VALIDATE));
+        }
+
+        //生成一个新的盐值
+        String salt = UUIDUtil.UUID_32();
+        //生成新密码的密文
+        String encryptPassword = MD5Util.md5Salt(newPassword,salt);
+
+        //构造要更新的对象
+        User updateUser = new User();
+        updateUser.setId(id);
+        updateUser.setPassword(encryptPassword);
+        updateUser.setSalt(salt);
+        Date date = new Date();
+        updateUser.setUpdateTime(date);
+
+        //调用DAO
         int row = userMapper.updateByPrimaryKeySelective(updateUser);
         if(row != 1) {
             log.warn(ResultCode.FAILED + "，受影响的行数不等于1");

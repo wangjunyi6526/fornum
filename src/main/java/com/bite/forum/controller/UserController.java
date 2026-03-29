@@ -7,6 +7,7 @@ import com.bite.forum.exception.ApplicationException;
 import com.bite.forum.model.User;
 import com.bite.forum.service.IUserService;
 import com.bite.forum.utils.MD5Util;
+import com.bite.forum.utils.StringUtil;
 import com.bite.forum.utils.UUIDUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -134,5 +135,69 @@ public class UserController {
         }
 
         return AppResult.success("退出登录成功");
+    }
+
+    @PostMapping("/modifyInfo")
+    @ApiOperation("修改个人信息")
+    public AppResult modifyInfo(HttpServletRequest request, @ApiParam("用户名") @RequestParam(value = "username",required = false) String username,
+                                @ApiParam("昵称") @RequestParam(value = "nickname",required = false) String nickname,
+                                @ApiParam("性别") @RequestParam(value = "gender",required = false) Byte gender,
+                                @ApiParam("手机号") @RequestParam(value = "phoneNum",required = false) String phoneNum,
+                                @ApiParam("邮箱") @RequestParam(value = "email",required = false) String email,
+                                @ApiParam("个人简介") @RequestParam(value = "remark",required = false) String remark) {
+        if(StringUtil.isEmpty(username) && StringUtil.isEmpty(nickname)
+        && gender == null && StringUtil.isEmpty(phoneNum)
+        && StringUtil.isEmpty(email) && StringUtil.isEmpty(remark)) {
+            return AppResult.failed("请输入要修改的信息");
+        }
+        //从session获取当前登陆用户的信息
+        HttpSession session = request.getSession(false);
+        User user = (User) session.getAttribute(AppConfig.USER_SESSION_KEY);
+        //校验用户状态
+        if (user.getState() == 1) {
+            //返回错误信息
+            return AppResult.failed(ResultCode.FAILED_USER_BANNED);
+        }
+        //封装对象
+        User updateUser = new User();
+        updateUser.setId(user.getId());
+        updateUser.setUsername(username);
+        updateUser.setNickname(nickname);
+        updateUser.setPhoneNum(phoneNum);
+        updateUser.setGender(gender);
+        updateUser.setEmail(email);
+        updateUser.setRemark(remark);
+
+        //调用service
+        userService.modifyInfo(updateUser);
+        //查询最新的用户信息
+        User user1 = userService.selectById(user.getId());
+        //把最新的用户信息设置到session中
+        session.setAttribute(AppConfig.USER_SESSION_KEY, user1);
+        //返回结果
+        return AppResult.success(user1);
+    }
+
+    @PostMapping("/modifyPwd")
+    @ApiOperation("修改密码")
+    public AppResult modifyPassword(HttpServletRequest request,
+                                    @ApiParam("原密码") @RequestParam("oldPassword") @NonNull String oldPassword,
+                                    @ApiParam("新密码") @RequestParam("newPassword") @NonNull String newPassword,
+                                    @ApiParam("确认新密码") @RequestParam("passwordRepeat") @NonNull String passwordRepeat) {
+        //检验新密码与确认密码是否相同
+        if(!newPassword.equals(passwordRepeat)) {
+            //返回错误描述
+            return AppResult.failed(ResultCode.FAILED_TWO_PWD_NOT_SAME);
+        }
+        //从session获取当前登陆用户的信息
+        HttpSession session = request.getSession(false);
+        User user = (User) session.getAttribute(AppConfig.USER_SESSION_KEY);
+        //调用service
+        userService.modifyPassword(user.getId(), newPassword, oldPassword);
+        //销毁session
+        if(session != null) {
+            session.invalidate();
+        }
+        return AppResult.success();
     }
 }

@@ -45,4 +45,18 @@ public interface IUserService {
      * @param id
      */
     void subOneArticleCountById(Long id);
+
+    /**
+     * 修改用户信息
+     * @param user
+     */
+    void modifyInfo(User user);
+
+    /**
+     * 修改密码
+     * @param id
+     * @param newPassword
+     * @param oldPassword
+     */
+    void modifyPassword(Long id, String newPassword, String oldPassword);
 }

@@ -1,6 +1,7 @@
 package com.bite.forum.service;
 
 import com.bite.forum.model.Article;
+import org.apache.ibatis.annotations.Param;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
@@ -34,4 +35,6 @@ public interface IArticleService {
     void deleteById(Long id);
 
     void addOneReplyCountById(Long id);
+
+    List<Article> selectByUserId(@Param("userId") Long userId);
 }

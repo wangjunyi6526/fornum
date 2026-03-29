@@ -100,7 +100,7 @@ public class ArticleController {
         //判断当前登录用户是否为作者
         if(user.getId() == article.getUserId()) {
             //标识为作者
-            article.setOWn(true);
+            article.setOwn(true);
         }
         return AppResult.success(article);
     }
@@ -182,5 +182,20 @@ public class ArticleController {
         //调用service
         articleService.deleteById(id);
         return AppResult.success();
+    }
+
+    @GetMapping("/getAllByUserId")
+    @ApiOperation("获取用户的帖子列表")
+    public AppResult<List<Article>> getAllByUserId(HttpServletRequest request,
+                                                   @ApiParam("用户Id") @RequestParam(value = "userId",required = false) Long userId) {
+        //如果用户id为空，那么从当前登录的用户的session中获取id
+        if(userId == null) {
+            HttpSession session = request.getSession(false);
+            //获取user对象
+            User user = (User) session.getAttribute(AppConfig.USER_SESSION_KEY);
+            userId = user.getId();
+        }
+        List<Article> articles = articleService.selectByUserId(userId);
+        return AppResult.success(articles);
     }
 }
