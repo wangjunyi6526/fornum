@@ -141,6 +141,7 @@ public class UserController {
     @ApiOperation("修改个人信息")
     public AppResult modifyInfo(HttpServletRequest request, @ApiParam("用户名") @RequestParam(value = "username",required = false) String username,
                                 @ApiParam("昵称") @RequestParam(value = "nickname",required = false) String nickname,
+                                @ApiParam("头像") @RequestParam(value = "avatarUrl",required = false) String avatarUrl,
                                 @ApiParam("性别") @RequestParam(value = "gender",required = false) Byte gender,
                                 @ApiParam("手机号") @RequestParam(value = "phoneNum",required = false) String phoneNum,
                                 @ApiParam("邮箱") @RequestParam(value = "email",required = false) String email,
@@ -162,6 +163,7 @@ public class UserController {
         User updateUser = new User();
         updateUser.setId(user.getId());
         updateUser.setUsername(username);
+        updateUser.setAvatarUrl(avatarUrl);
         updateUser.setNickname(nickname);
         updateUser.setPhoneNum(phoneNum);
         updateUser.setGender(gender);

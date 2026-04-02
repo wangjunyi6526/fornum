@@ -261,8 +261,6 @@
       userURL = 'user/modifyInfo';
     } else if (type == 2) {
       userURL = 'user/modifyPwd';
-    } else if (type == 3) {
-      userURL = 'user/modifyAvatar';
     }
 
     // 发送请求，提示响应结果
@@ -276,19 +274,18 @@
           //获取用户对象
           let user = respData.data;
           //user对象有效，且昵称有效，修改页面的内容
-          if(user && user.nickname) {
+          if (user && user.nickname) {
             //个人中心页面中的昵称
             $('#settings_nickname').html(user.nickname);
             //导航栏中的昵称
             $('#index_nav_nickname').html(user.nickname);
+            //用户的头像
+            $('#settings_avatar').html(user.avatarUrl);
           }
           //如果密码修改成功，强制登录
-          if(type == 2) {
+          if (type == 2) {
             location.assign('sign-in.html');
             return;
-          }
-          if(type == 3) {
-            initUserInfo(respData.data);
           }
           $.toast({
             heading: '成功',
@@ -317,6 +314,7 @@
   function openFileDialog() {
     // 触发选择文件按钮的点击事件
     $('#settings_input_chooiceAvatar').click();
+    
   }
 
   // ================= 修改用户昵称 =================
