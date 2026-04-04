@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 import java.util.Date;
+import java.util.List;
 
 @Service
 @Slf4j
@@ -75,5 +76,59 @@ public class MessageServiceImpl implements IMessageService {
             throw new ApplicationException(AppResult.failed(ResultCode.ERROR_SERVICES));
         }
         return count;
+    }
+
+    @Override
+    public List<Message> selectByReceiveUserId(Long receiveUserId) {
+        //非空校验
+        if(receiveUserId == null || receiveUserId <= 0) {
+            //打印日志
+            log.warn(ResultCode.FAILED_PARAMS_VALIDATE.toString());
+            //抛出异常
+            throw new ApplicationException(AppResult.failed(ResultCode.FAILED_PARAMS_VALIDATE));
+        }
+        //调用DAO
+        List<Message> messages = messageMapper.selectByReceiveUserId(receiveUserId);
+        //返回结果
+        return messages;
+    }
+
+    @Override
+    public void updateStateById(Long id, byte state) {
+        //非空校验 state：0 未读 1 已读 2 已回复
+        if(id == null || id <= 0 || state < 0 || state > 3) {
+            //打印日志
+            log.warn(ResultCode.FAILED_PARAMS_VALIDATE.toString());
+            //抛出异常
+            throw new ApplicationException(AppResult.failed(ResultCode.FAILED_PARAMS_VALIDATE));
+        }
+        //构造更新对象
+        Message message = new Message();
+        message.setId(id);
+        message.setState(state);
+        message.setUpdateTime(new Date());
+        //调用DAO
+        int row = messageMapper.updateByPrimaryKeySelective(message);
+        if(row != 1) {
+            //打印日志
+            log.warn(ResultCode.ERROR_SERVICES.toString());
+            //抛出异常
+            throw new ApplicationException(AppResult.failed(ResultCode.ERROR_SERVICES));
+        }
+    }
+
+    @Override
+    public Message selectById(Long id) {
+        //非空校验
+        if(id == null) {
+            //打印日志
+            log.warn(ResultCode.FAILED_PARAMS_VALIDATE.toString());
+            //抛出异常
+            throw new ApplicationException(AppResult.failed(ResultCode.FAILED_PARAMS_VALIDATE));
+        }
+        //调用DAO
+        Message message = messageMapper.selectByPrimaryKey(id);
+        //返回结果
+        return message;
     }
 }

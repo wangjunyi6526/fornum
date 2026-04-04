@@ -517,7 +517,7 @@
               text: respData.message,
               icon: 'success',
             });
-            
+
           } else {
             cleanMessageForm();
             $.toast({
@@ -556,7 +556,34 @@
     // 成功后，处理小红点是否显示 #index_nva_message_badge
     function requestMessageUnreadCount() {
       $.ajax({
-
+        type: 'get',
+        url: 'message/getUnreadCount',
+        success: function (respData) {
+          if (respData.code == 0) {
+            //根据未读数来判断是否显示小红点
+            //获取变量
+            let messageBadge = $('#index_nva_message_badge');
+            if (respData.data > 0) {
+              messageBadge.show();
+            } else {
+              messageBadge.hide();
+            }
+          } else {
+            $.toast({
+              heading: '警告',
+              text: respData.message,
+              icon: 'warning'
+            });
+          }
+        },
+        error: function () {
+          //提示信息
+          $.toast({
+            heading: '错误',
+            text: '访问出现问题，请与管理员联系',
+            icon: 'error',
+          });
+        }
       });
     }
     requestMessageUnreadCount();
@@ -566,7 +593,28 @@
     // 成功后，调用buildMessageList() 方法构建站内信列表
     function requestMessageList() {
       $.ajax({
-
+        type: 'get',
+        url: 'message/getAll',
+        success: function (respData) {
+          if (respData.code == 0) {
+            //构建站内信列表
+            buildMessageList(respData.data);
+          } else {
+            $.toast({
+              heading: '警告',
+              text: respData.message,
+              icon: 'warning'
+            });
+          }
+        },
+        error: function () {
+          //提示信息
+          $.toast({
+            heading: '错误',
+            text: '访问出现问题，请与管理员联系',
+            icon: 'error',
+          });
+        }
       });
     }
     requestMessageList();
@@ -646,6 +694,26 @@
           $('#btn_index_message_reply').show();
           $('#btn_index_send_message_reply').hide();
 
+          //发送请求，更新为已读
+          if(messageItem.state == 0 && statusDotEl.hasClass('status-dot-animated bg-red')) {
+            $.ajax({
+              type: 'post',
+              url: 'message/markRead',
+              contentType: 'application/x-www-form-urlencoded',
+              data: {
+                id: messageItem.id
+              },
+              success: function(respData) {
+                if(respData.code == 0) {
+                  statusDotEl.removeClass('status-dot-animated bg-red');
+                  //修改未读为已读
+                  statusDescEl.html('[已读]');
+                  //修改本地的对象状态属性
+                  messageItem.state = 1;
+                }
+              }
+            });
+          }
         });
 
         // 添加到列表

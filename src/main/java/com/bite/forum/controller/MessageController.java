@@ -12,14 +12,12 @@ import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpSession;
+import java.util.List;
 
 @RestController
 @RequestMapping("/message")
@@ -35,7 +33,7 @@ public class MessageController {
 
     @ApiOperation("发送站内信")
     @PostMapping("/send")
-    public AppResult send(HttpServletRequest request,
+    public AppResult<Integer> send(HttpServletRequest request,
                           @ApiParam("接收者id") @RequestParam("receiveUserId") @NonNull Long receiveUserId,
                           @ApiParam("发送内容") @RequestParam("content") @NonNull String content) {
         //从session获取当前登陆用户的信息
@@ -64,5 +62,52 @@ public class MessageController {
         //调用service
         messageService.create(message);
         return AppResult.success("发送成功");
+    }
+
+    @GetMapping("/getUnreadCount")
+    @ApiOperation("获取用户未读数")
+    public AppResult getUnreadCount(HttpServletRequest request) {
+        //从session获取当前登陆用户的信息
+        HttpSession session = request.getSession(false);
+        User user = (User) session.getAttribute(AppConfig.USER_SESSION_KEY);
+        //调用service
+        Integer count = messageService.selectUnreadCount(user.getId());
+        //返回结果
+        return AppResult.success(count);
+    }
+
+    @GetMapping("/getAll")
+    @ApiOperation("查询用户的所有站内信")
+    public AppResult<List<Message>> getAll(HttpServletRequest request) {
+        //从session获取当前登陆用户的信息
+        HttpSession session = request.getSession(false);
+        User user = (User) session.getAttribute(AppConfig.USER_SESSION_KEY);
+        //调用service
+        List<Message> messages = messageService.selectByReceiveUserId(user.getId());
+        //返回结果
+        return AppResult.success(messages);
+
+    }
+
+    @PostMapping("/markRead")
+    @ApiOperation("更新站内信为已读")
+    public AppResult markRead(HttpServletRequest request,
+                              @ApiParam("站内信id") @RequestParam("id") @NonNull Long id) {
+        //根据id查询站内信
+        Message message = messageService.selectById(id);
+        if(message == null || message.getDeleteState() == 1) {
+            //返回错误信息
+            return AppResult.failed(ResultCode.FAILED_NOT_EXISTS);
+        }
+        //站内信不是自己的
+        HttpSession session = request.getSession(false);
+        User user = (User) session.getAttribute(AppConfig.USER_SESSION_KEY);
+        if(user.getId() != message.getReceiveUserId()) {
+            //返回错误信息
+            return AppResult.failed(ResultCode.FAILED_FORBIDDEN);
+        }
+        //调用service
+        messageService.updateStateById(id, (byte) 1);
+        return AppResult.success();
     }
 }
