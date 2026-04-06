@@ -221,6 +221,27 @@
     });
   });
 
+  // ================= 公共工具 =================
+  function resolveAvatarUrl(url) {
+    if (!url) {
+      return '';
+    }
+    if (url.startsWith('/')) {
+      return url;
+    }
+    return '/' + url;
+  }
+
+  function refreshAvatarDisplay(url) {
+    if (!url) {
+      return;
+    }
+    let resolvedUrl = resolveAvatarUrl(url);
+    $('#settings_avatar').css('background-image', 'url(' + resolvedUrl + ')');
+    $('#profile_avatar').css('background-image', 'url(' + resolvedUrl + ')');
+    $('#index_nav_avatar').css('background-image', 'url(' + resolvedUrl + ')');
+  }
+
   // ================= 设置用户信息 =================
   function initUserInfo(user) {
     // 默认头像路径
@@ -232,7 +253,7 @@
     // title 昵称
     $('#settings_nickname').html(user.nickname);
     // 头像
-    $('#settings_avatar').css('background-image', 'url(' + user.avatarUrl + ')');
+    $('#settings_avatar').css('background-image', 'url(' + resolveAvatarUrl(user.avatarUrl) + ')');
     // 昵称
     $('#setting_input_nickname').val(user.nickname);
     // 邮箱
@@ -279,8 +300,10 @@
             $('#settings_nickname').html(user.nickname);
             //导航栏中的昵称
             $('#index_nav_nickname').html(user.nickname);
-            //用户的头像
-            $('#settings_avatar').html(user.avatarUrl);
+            // 用户头像更新到当前页面、个人资料、导航栏
+            if (user.avatarUrl) {
+              refreshAvatarDisplay(user.avatarUrl);
+            }
           }
           //如果密码修改成功，强制登录
           if (type == 2) {
@@ -441,5 +464,92 @@
     newPasswordEl.val('');
     passwordRepeatEl.val('');
   });
+
+  // ================= 处理头像文件选择和上传 =================
+$('#settings_input_chooiceAvatar').change(function () {
+  let fileInput = this;
+  let file = fileInput.files[0];
+  
+  // 验证文件类型（只允许图片）
+  if (!file) {
+    $.toast({
+      heading: '提示',
+      text: '请选择一个文件',
+      icon: 'warning'
+    });
+    return;
+  }
+  
+  let allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+  if (!allowedTypes.includes(file.type)) {
+    $.toast({
+      heading: '提示',
+      text: '只允许上传 JPG、PNG、GIF 或 WebP 格式的图片',
+      icon: 'warning'
+    });
+    fileInput.value = ''; // 清空选择
+    return;
+  }
+  
+  // 验证文件大小（例如限制为 5MB）
+  let maxSize = 5 * 1024 * 1024; // 5MB
+  if (file.size > maxSize) {
+    $.toast({
+      heading: '提示',
+      text: '文件大小不能超过 5MB',
+      icon: 'warning'
+    });
+    fileInput.value = '';
+    return;
+  }
+  
+  // 创建 FormData 对象上传文件
+  let formData = new FormData();
+  formData.append('avatar', file);
+  // 这里不需要传 userId，后端从会话中获取当前用户
+  
+  // 发送上传请求（后端接口为 /user/uploadAvatar）
+  $.ajax({
+    type: 'post',
+    url: '/user/uploadAvatar',
+    data: formData,
+    processData: false, // 不处理数据
+    contentType: false, // 不设置内容类型
+    success: function (respData) {
+      console.log('avatar upload resp', respData);
+      if (respData.code == 0) {
+        // 上传成功，更新头像显示
+        let newAvatarUrl = respData.data;
+        if (typeof newAvatarUrl === 'object' && newAvatarUrl.avatarUrl) {
+          newAvatarUrl = newAvatarUrl.avatarUrl;
+        }
+        refreshAvatarDisplay(newAvatarUrl);
+        if (typeof avatarUrl !== 'undefined') {
+          avatarUrl = resolveAvatarUrl(newAvatarUrl);
+        }
+        $('#settings_input_chooiceAvatar').val('');
+        $.toast({
+          heading: '成功',
+          text: '头像修改成功',
+          icon: 'success'
+        });
+      } else {
+        $.toast({
+          heading: '提示',
+          text: respData.message,
+          icon: 'warning'
+        });
+      }
+    },
+    error: function (xhr) {
+      console.error('avatar upload error', xhr);
+      $.toast({
+        heading: '错误',
+        text: '上传失败，请重试或联系管理员',
+        icon: 'error'
+      });
+    }
+  });
+});
 
 </script>

@@ -1,6 +1,7 @@
 package com.bite.forum.service;
 
 import com.bite.forum.model.User;
+import org.springframework.web.multipart.MultipartFile;
 
 /**
  * 用户接口
@@ -59,4 +60,12 @@ public interface IUserService {
      * @param oldPassword
      */
     void modifyPassword(Long id, String newPassword, String oldPassword);
+
+    /**
+     * 上传头像
+     * @param userId 用户ID
+     * @param file 头像文件
+     * @return 新头像URL
+     */
+    String uploadAvatar(Long userId, MultipartFile file);
 }

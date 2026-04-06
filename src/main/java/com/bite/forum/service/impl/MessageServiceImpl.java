@@ -131,4 +131,27 @@ public class MessageServiceImpl implements IMessageService {
         //返回结果
         return message;
     }
+
+    @Override
+    public void reply(Long reliedId, Message message) {
+        //非空校验
+        if(reliedId == null || reliedId <= 0) {
+            //打印日志
+            log.warn(ResultCode.FAILED_PARAMS_VALIDATE.toString());
+            //抛出异常
+            throw new ApplicationException(AppResult.failed(ResultCode.FAILED_PARAMS_VALIDATE));
+        }
+        //检验repliedId对应的站内信状态
+        Message existMessage = messageMapper.selectByPrimaryKey(reliedId);
+        if(existMessage == null || existMessage.getDeleteState() == 1) {
+            //打印日志
+            log.warn(ResultCode.FAILED_NOT_EXISTS.toString());
+            //抛出异常
+            throw new ApplicationException(AppResult.failed(ResultCode.FAILED_NOT_EXISTS));
+        }
+        //更新状态
+        updateStateById(reliedId, (byte) 2);
+        //将回复得到内容写入数据库
+        create(message);
+    }
 }

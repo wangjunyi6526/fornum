@@ -55,4 +55,16 @@ class MessageServiceImplTest {
         Message message = messageService.selectById(1L);
         System.out.println(objectMapper.writeValueAsString(message));
     }
+
+    @Test
+    @Transactional
+    void reply() {
+        //构建对象
+        Message message = new Message();
+        message.setPostUserId(3L);
+        message.setReceiveUserId(2L);
+        message.setContent("测试回复");
+        //调用service
+        messageService.reply(2L, message);
+    }
 }

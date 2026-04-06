@@ -7,7 +7,7 @@ spring:
   datasource:
     url: jdbc:mysql://127.0.0.1:3306/forum_db?characterEncoding=utf8&useSSL=false
     username: root
-    password: 111111
+    password: BITE@wyf.666
     driver-class-name: com.mysql.jdbc.Driver
   mvc:
     pathmatch:
@@ -27,9 +27,10 @@ logging:
     dateformat: MM-dd HH-mm-ss  # 日期的显示格式
   level:
     root: info  # 日志的默认级别
-    com.bite.forum: debug  # 指定包下的日志级别
+#    com.bite.forum: debug  # 指定包下的日志级别
   file:
-    path: D:\log\zhike_forum
+#    path: D:\log\zhike_forum
+    path: /log/forum_001 # 生产环境的日志目录
 
 # mybatis 相关配置，单独配置，顶格写
 mybatis:

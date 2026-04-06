@@ -110,4 +110,37 @@ public class MessageController {
         messageService.updateStateById(id, (byte) 1);
         return AppResult.success();
     }
+
+    @PostMapping("/reply")
+    @ApiOperation("回复站内信")
+    public AppResult reply(HttpServletRequest request,
+                           @ApiParam("站内信id") @RequestParam("repliedId") @NonNull Long repliedId,
+                           @ApiParam("要回复的内容") @RequestParam("content") @NonNull String content) {
+        //从session获取当前登陆用户的信息
+        HttpSession session = request.getSession(false);
+        User user = (User) session.getAttribute(AppConfig.USER_SESSION_KEY);
+        if(user.getState() == 1) {
+            //返回错误描述
+            return AppResult.failed(ResultCode.FAILED_USER_BANNED);
+        }
+        //检验要回复的站内信状态
+        Message existMessage = messageService.selectById(repliedId);
+        if(existMessage == null || existMessage.getDeleteState() == 1) {
+            //返回错误信息
+            return AppResult.failed(ResultCode.FAILED_NOT_EXISTS);
+        }
+        //不能给自己回复
+        if(user.getId() == existMessage.getPostUserId()) {
+            return AppResult.failed("不能回复自己的站内信");
+        }
+        //构造对象
+        Message message = new Message();
+        message.setPostUserId(user.getId());
+        message.setReceiveUserId(existMessage.getPostUserId());
+        message.setContent(content);
+        //调用service
+        messageService.reply(repliedId, message);
+
+        return AppResult.success("回复成功");
+    }
 }

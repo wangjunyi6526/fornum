@@ -108,7 +108,6 @@
       url: 'user/info' + userInfoQueryString,
       success: function (respData) {
         if (respData.code == 0) {
-          //重构回复列表
           initProfileUserInfo(respData.data);
         } else {
           $.toast({

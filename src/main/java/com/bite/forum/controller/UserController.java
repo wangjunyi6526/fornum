@@ -15,6 +15,7 @@ import io.swagger.annotations.ApiParam;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
@@ -141,7 +142,6 @@ public class UserController {
     @ApiOperation("修改个人信息")
     public AppResult modifyInfo(HttpServletRequest request, @ApiParam("用户名") @RequestParam(value = "username",required = false) String username,
                                 @ApiParam("昵称") @RequestParam(value = "nickname",required = false) String nickname,
-                                @ApiParam("头像") @RequestParam(value = "avatarUrl",required = false) String avatarUrl,
                                 @ApiParam("性别") @RequestParam(value = "gender",required = false) Byte gender,
                                 @ApiParam("手机号") @RequestParam(value = "phoneNum",required = false) String phoneNum,
                                 @ApiParam("邮箱") @RequestParam(value = "email",required = false) String email,
@@ -163,7 +163,6 @@ public class UserController {
         User updateUser = new User();
         updateUser.setId(user.getId());
         updateUser.setUsername(username);
-        updateUser.setAvatarUrl(avatarUrl);
         updateUser.setNickname(nickname);
         updateUser.setPhoneNum(phoneNum);
         updateUser.setGender(gender);
@@ -201,5 +200,35 @@ public class UserController {
             session.invalidate();
         }
         return AppResult.success();
+    }
+
+    @PostMapping("/uploadAvatar")
+    @ApiOperation("上传头像")
+    public AppResult uploadAvatar(HttpServletRequest request,
+                                  @ApiParam("头像文件") @RequestParam("avatar") MultipartFile file) {
+        // 从session获取当前登录用户
+        HttpSession session = request.getSession(false);
+        if (session == null) {
+            return AppResult.failed("用户未登录");
+        }
+        User user = (User) session.getAttribute(AppConfig.USER_SESSION_KEY);
+        if (user == null) {
+            return AppResult.failed("用户未登录");
+        }
+
+        // 校验用户状态
+        if (user.getState() == 1) {
+            return AppResult.failed(ResultCode.FAILED_USER_BANNED);
+        }
+
+        // 调用service上传头像
+        String avatarUrl = userService.uploadAvatar(user.getId(), file);
+
+        // 查询最新的用户信息并更新session
+        User updatedUser = userService.selectById(user.getId());
+        session.setAttribute(AppConfig.USER_SESSION_KEY, updatedUser);
+
+        // 返回结果
+        return AppResult.success("avatarUrl", avatarUrl);
     }
 }
