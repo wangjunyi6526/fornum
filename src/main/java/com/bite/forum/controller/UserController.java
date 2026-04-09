@@ -205,7 +205,7 @@ public class UserController {
     @PostMapping("/uploadAvatar")
     @ApiOperation("上传头像")
     public AppResult uploadAvatar(HttpServletRequest request,
-                                  @ApiParam("头像文件") @RequestParam("avatar") MultipartFile file) {
+                                  @ApiParam("头像文件") MultipartFile file) {
         // 从session获取当前登录用户
         HttpSession session = request.getSession(false);
         if (session == null) {

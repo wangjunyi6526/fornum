@@ -26,6 +26,8 @@ public enum ResultCode {
 
     FAILED_TWO_PWD_NOT_SAME(1105,"两次输⼊的密码不⼀致"),
 
+    FAILED_UPLOAD_AVATAR(1106,"头像上传失败"),
+
     //关于板块的错误描述
     FAILED_BOARD_ARTICLE_COUNT(1201, "更新帖子数量失败"),
     FAILED_BOARD_BANNED(1202, "板块已被禁用"),

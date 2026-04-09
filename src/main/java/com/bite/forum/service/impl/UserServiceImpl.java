@@ -10,14 +10,13 @@ import com.bite.forum.utils.MD5Util;
 import com.bite.forum.utils.StringUtil;
 import com.bite.forum.utils.UUIDUtil;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
+import java.io.File;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.Date;
 
 @Slf4j
@@ -26,6 +25,9 @@ public class UserServiceImpl implements IUserService {
 
     @Resource
     private UserMapper userMapper;
+
+    @Value("${pic.local-path}")
+    private String localPath;
 
     @Override
     public void createNormalUser(User user) {
@@ -336,7 +338,7 @@ public class UserServiceImpl implements IUserService {
     @Override
     public String uploadAvatar(Long userId, MultipartFile file) {
         // 非空校验
-        if (userId == null || userId <= 0 || file == null || file.isEmpty()) {
+        if (userId == null || userId <= 0 || file == null) {
             log.warn(ResultCode.FAILED_PARAMS_VALIDATE.toString());
             throw new ApplicationException(AppResult.failed(ResultCode.FAILED_PARAMS_VALIDATE));
         }
@@ -348,60 +350,34 @@ public class UserServiceImpl implements IUserService {
             throw new ApplicationException(AppResult.failed(ResultCode.FAILED_USER_NOT_EXISTS));
         }
 
-        // 校验文件类型（只允许图片）
-        String contentType = file.getContentType();
-        if (contentType == null || !contentType.startsWith("image/")) {
-            log.warn("文件类型不正确: " + contentType);
-            throw new ApplicationException(AppResult.failed("只允许上传图片文件"));
+        //创建目录
+        File dir = new File(localPath);
+        if(!dir.exists()) {
+            dir.mkdirs();
         }
 
-        // 校验文件大小（例如限制为 5MB）
-        long maxSize = 5 * 1024 * 1024; // 5MB
-        if (file.getSize() > maxSize) {
-            log.warn("文件大小超过限制: " + file.getSize());
-            throw new ApplicationException(AppResult.failed("文件大小不能超过 5MB"));
-        }
+        //创建索引
+        String filename = file.getOriginalFilename();
+        assert filename != null;
+        String suffix = filename.substring(filename.lastIndexOf("."));
+        filename = UUIDUtil.UUID_32() + suffix;
 
+        //图片保存
         try {
-            // 生成唯一文件名
-            String originalFilename = file.getOriginalFilename();
-            String extension = "";
-            if (originalFilename != null && originalFilename.contains(".")) {
-                extension = originalFilename.substring(originalFilename.lastIndexOf("."));
-            }
-            String newFilename = UUIDUtil.UUID_32() + extension;
-
-            // 保存路径（假设保存到 static/image/ 下）
-            Path uploadDir = Paths.get("src/main/resources/static/image");
-            if (!Files.exists(uploadDir)) {
-                Files.createDirectories(uploadDir);
-            }
-            Path filePath = uploadDir.resolve(newFilename);
-
-            // 保存文件
-            Files.copy(file.getInputStream(), filePath);
-
-            // 生成头像URL（绝对路径）
-            String avatarUrl = "/image/" + newFilename;
-
-            // 更新用户头像URL
-            User updateUser = new User();
-            updateUser.setId(userId);
-            updateUser.setAvatarUrl(avatarUrl);
-            updateUser.setUpdateTime(new Date());
-
-            int row = userMapper.updateByPrimaryKeySelective(updateUser);
-            if (row != 1) {
-                log.warn(ResultCode.FAILED + "，更新头像失败");
-                throw new ApplicationException(AppResult.failed(ResultCode.FAILED));
-            }
-
-            log.info("头像上传成功，用户ID: " + userId + ", 文件名: " + newFilename);
-            return avatarUrl;
-
+            file.transferTo(new File(localPath + "/" + filename));
         } catch (IOException e) {
-            log.error("文件保存失败", e);
-            throw new ApplicationException(AppResult.failed("文件上传失败"));
+            throw new ApplicationException(ResultCode.FAILED_UPLOAD_AVATAR.toString());
         }
+
+        //封装对象
+        User updateUser = new User();
+        updateUser.setId(userId);
+        updateUser.setAvatarUrl(filename);
+        updateUser.setUpdateTime(new Date());
+
+        //调用DAO
+        userMapper.updateByPrimaryKeySelective(updateUser);
+
+        return filename;
     }
 }

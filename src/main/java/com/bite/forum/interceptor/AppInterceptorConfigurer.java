@@ -24,6 +24,8 @@ public class AppInterceptorConfigurer implements WebMvcConfigurer {
                 .excludePathPatterns("/v3*/**") // 排除登录v3下所有，与swagger相关
                 .excludePathPatterns("/dist/**") // 排除所有静态⽂件
                 .excludePathPatterns("/image/**")
+                .excludePathPatterns("/*.png")
+                .excludePathPatterns("/*.jpg")
                 .excludePathPatterns("/**.ico")
                 .excludePathPatterns("/js/**");
     }
