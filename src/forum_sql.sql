@@ -86,6 +86,8 @@ create table t_message(
 );
 
 INSERT INTO `t_board` (`id`, `name`, `articleCount`, `sort`, `state`,
+`deleteState`, `createTime`, `updateTime`) VALUES (1, 'JAVA', 0, 1, 0, 0, '2023-01-14 19:02:41', '2023-01-14 19:02:41');
+INSERT INTO `t_board` (`id`, `name`, `articleCount`, `sort`, `state`,
 `deleteState`, `createTime`, `updateTime`) VALUES (2, 'C++', 0, 2, 0, 0, '2023-01-14 19:02:41', '2023-01-14 19:02:41');
 INSERT INTO `t_board` (`id`, `name`, `articleCount`, `sort`, `state`,
 `deleteState`, `createTime`, `updateTime`) VALUES (3, '前端技术', 0, 3, 0, 0,

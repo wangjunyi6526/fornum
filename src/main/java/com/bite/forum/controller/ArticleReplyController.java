@@ -60,7 +60,7 @@ public class ArticleReplyController {
         ArticleReply articleReply = new ArticleReply();
         articleReply.setArticleId(articleId);
         articleReply.setContent(content);
-        articleReply.setPostUserId(article.getUserId());
+        articleReply.setPostUserId(user.getId());
 
         //写入回复
         articleReplyService.create(articleReply);
